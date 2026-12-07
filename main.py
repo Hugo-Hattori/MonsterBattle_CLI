@@ -32,6 +32,9 @@ class Monster:
   def defend(self) -> None:
     self.is_defending = True
 
+  def reset_defense(self) -> None:
+    self.is_defending = False
+
   def heal(self) -> int:
     if self.heal_uses <= 0:
       return 0
@@ -86,9 +89,9 @@ def battle(player: Monster, cpu: Monster) -> None:
     print(f"--- Turn {turn} ---")
     display_status(player, cpu)
 
-    # Reset defending status at the start of each turn
-    player.is_defending = False
-    cpu.is_defending = False
+    # Reset defending status at the start of each turn via Monster method
+    player.reset_defense()
+    cpu.reset_defense()
 
     # Player's action choice
     while True:
