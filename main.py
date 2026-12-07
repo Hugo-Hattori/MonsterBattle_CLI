@@ -10,6 +10,7 @@ class Monster:
     self.hp = max_hp
     self.atk = atk
     self.defense = defense
+    self.is_defending = False
 
   def is_alive(self) -> bool:
     return self.hp > 0
@@ -17,12 +18,18 @@ class Monster:
   def calculate_damage(self, target: "Monster") -> int:
     base_damage = max(1, self.atk - target.defense)
     variance = random.randint(-2, 2)
-    return max(1, base_damage + variance)
+    damage = max(1, base_damage + variance)
+    if target.is_defending:
+      damage = max(1, damage // 2)
+    return damage
 
   def attack(self, target: "Monster") -> int:
     damage = self.calculate_damage(target)
     target.hp = max(0, target.hp - damage)
     return damage
+
+  def defend(self) -> None:
+    self.is_defending = True
 
 
 def create_monsters() -> list[Monster]:
@@ -63,22 +70,40 @@ def battle(player: Monster, cpu: Monster) -> None:
     print(f"--- Turn {turn} ---")
     display_status(player, cpu)
 
-    # Player's turn
+    # Reset defending status at the start of each turn
+    player.is_defending = False
+    cpu.is_defending = False
+
+    # Player's action choice
     while True:
-      action = input("Choose an action (1: Normal Attack): ").strip()
-      if action == "1":
+      action = input("Choose an action (1: Normal Attack, 2: Defend): ").strip()
+      if action in {"1", "2"}:
         break
-      print("Invalid input. Please enter 1 to attack.")
+      print("Invalid input. Please enter 1 or 2.")
 
-    dmg_to_cpu = player.attack(cpu)
-    print(f"{player.name} attacks! {cpu.name} takes {dmg_to_cpu} damage!")
+    # CPU's action choice (75% Attack, 25% Defend)
+    cpu_action = "2" if random.random() < 0.25 else "1"
 
-    if not cpu.is_alive():
-      break
+    # Set defending states first so defenses apply regardless of turn order
+    if action == "2":
+      player.defend()
+      print(f"{player.name} takes a defensive stance!")
+    if cpu_action == "2":
+      cpu.defend()
+      print(f"{cpu.name} takes a defensive stance!")
 
-    # CPU's turn
-    dmg_to_player = cpu.attack(player)
-    print(f"{cpu.name} attacks! {player.name} takes {dmg_to_player} damage!\n")
+    # Execute attacks
+    if action == "1":
+      dmg_to_cpu = player.attack(cpu)
+      print(f"{player.name} attacks! {cpu.name} takes {dmg_to_cpu} damage!")
+      if not cpu.is_alive():
+        break
+
+    if cpu_action == "1":
+      dmg_to_player = cpu.attack(player)
+      print(f"{cpu.name} attacks! {player.name} takes {dmg_to_player} damage!")
+
+    print()
     turn += 1
 
   print("\n=== Battle Result ===")
