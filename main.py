@@ -128,6 +128,8 @@ def battle(player: Monster, cpu: Monster) -> None:
     if cpu_action == "1":
       dmg_to_player = cpu.attack(player)
       print(f"{cpu.name} attacks! {player.name} takes {dmg_to_player} damage!")
+      if not player.is_alive():
+        break
     elif cpu_action == "3":
       recovered = cpu.heal()
       print(f"{cpu.name} uses Heal and recovers {recovered} HP!")
